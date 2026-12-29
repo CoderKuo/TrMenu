@@ -18,6 +18,7 @@ import trplugins.menu.api.utils.FoliaUtil
 class Command(handle: ActionHandle) : ActionBase(handle) {
 
     override val regex = "command|cmd|player|execute".toRegex()
+    override val colorize = false
 
     override fun onExecute(contents: ActionContents, player: ProxyPlayer, placeholderPlayer: ProxyPlayer) {
         placeholderPlayer.parseContentSplited(contents.stringContent(), ";").forEach {

@@ -22,7 +22,7 @@ import trplugins.menu.util.EvalResult
  */
 
 fun EvalResult.asItemStack(): ItemStack? {
-    return any as ItemStack?
+    return value as ItemStack?
 }
 
 // in Condition.Companion

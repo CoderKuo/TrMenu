@@ -21,7 +21,7 @@ object ListenerBukkitInventory {
         val player = e.player as Player
         if (player.useStaticInventory()) return
 
-        MenuSession.getSession(player).close(closePacket = true, updateInventory = true)
+        MenuSession.getSession(player).close(closePacket = false, updateInventory = true)
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

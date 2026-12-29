@@ -87,7 +87,7 @@ object NovaScriptAgent {
             // Kether 脚本执行
             setup.defineFunction("kether", ScriptHandler1 { script ->
                 val s = currentSession.get() ?: return@ScriptHandler1 null
-                TrMenuAPI.instantKether(s.placeholderPlayer, script.toString()).any
+                TrMenuAPI.instantKether(s.placeholderPlayer, script.toString()).value
             })
 
             // 全局数据快捷访问

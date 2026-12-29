@@ -80,7 +80,7 @@ subprojects {
 
     repositories {
         // 国内防屏蔽服务器
-        maven("https://repo.aeoliancloud.com/repository/releases") { isAllowInsecureProtocol = true }
+        maven("https://repo.tabooproject.org/repository/releases") { isAllowInsecureProtocol = true }
         mavenCentral()
         maven("https://hub.spigotmc.org/nexus/content/groups/public/")
 //        maven("http://sacredcraft.cn:8081/repository/releases") { isAllowInsecureProtocol = true }

@@ -73,7 +73,11 @@ enum class ReceptacleClickType(
     UNKNOWN(-1, -1);
 
     fun toBukkitType(): ClickType {
-        return typeName?.let { ClickType.valueOf(it) } ?: ClickType.UNKNOWN
+        return try {
+            typeName?.let { ClickType.valueOf(it) } ?: ClickType.UNKNOWN
+        } catch (_: Throwable) {
+            ClickType.UNKNOWN
+        }
     }
 
     fun equals(mode: Int, button: Int): Boolean {

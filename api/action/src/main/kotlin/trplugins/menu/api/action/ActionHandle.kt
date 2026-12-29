@@ -19,13 +19,22 @@ import java.util.function.BiFunction
  * @author Score2
  * @since 2022/02/09 21:36
  */
-class ActionHandle(
-    val conditionParser: BiFunction<ProxyPlayer, String, EvalResult> =
-        BiFunction { _, _ -> EvalResult.TRUE },
-    val placeholderParser: BiFunction<ProxyPlayer, String, String> =
-        BiFunction { _, s -> s },
+open class ActionHandle(
     private val default: String = "tell"
 ) {
+
+    open val conditionParser: BiFunction<ProxyPlayer, String, EvalResult> =
+        BiFunction { player, content -> parseCondition(player, content) }
+    open val placeholderParser: BiFunction<ProxyPlayer, String, String> =
+        BiFunction { player, content -> parsePlaceholder(player, content) }
+
+    open fun parseCondition(player: ProxyPlayer, content: String): EvalResult {
+        return EvalResult.TRUE
+    }
+
+    open fun parsePlaceholder(player: ProxyPlayer, content: String, color: Boolean = true): String {
+        return content
+    }
 
     private val registries = mutableSetOf<ActionBase>()
 

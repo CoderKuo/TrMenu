@@ -20,6 +20,7 @@ import trplugins.menu.module.display.session
 class CommandOp(handle: ActionHandle) : ActionBase(handle) {
 
     override val regex = "op(erator)?s?".toRegex()
+    override val colorize = false
 
     override fun onExecute(contents: ActionContents, player: ProxyPlayer, placeholderPlayer: ProxyPlayer) {
         val fakeOp = player.session().menu?.settings?.commandFakeOp ?: true
