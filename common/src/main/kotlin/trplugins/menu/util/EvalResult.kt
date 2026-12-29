@@ -1,28 +1,40 @@
 package trplugins.menu.util
 
+import taboolib.common.platform.function.console
 import taboolib.common5.cint
 
 /**
  * @author Arasple
  * @date 2021/1/31 11:53
  */
-@JvmInline
-value class EvalResult(val any: Any? = null) {
+class EvalResult(val value: Any? = null, val origin: String? = null) {
 
     fun asBoolean(def: Boolean = false): Boolean {
-        return when (any) {
-            is Boolean -> any
-            is String -> Regexs.parseBoolean(any)
-            else -> def || Regexs.parseBoolean(any.toString())
+        val result: Boolean? = when (value) {
+            is Boolean -> value
+            is String -> Regexs.parseBoolean(value)
+            null -> null
+            else -> {
+                val stringValue = value.toString()
+                if (stringValue == "undefined" || stringValue == "null") null
+                else if (def) true
+                else Regexs.parseBoolean(stringValue)
+            }
         }
+        if (result == null && origin != null) {
+            console().sendMessage("§c[TrMenu] Unexpected result while trying to get a boolean")
+            console().sendMessage("§c[TrMenu] Value:§f $value")
+            console().sendMessage("§c[TrMenu] Origin:§f $origin")
+        }
+        return result ?: def
     }
 
     fun asString(): String {
-        return any.toString()
+        return value.toString()
     }
 
     fun asInt(def: Int = 0): Int {
-        return any?.cint ?: def
+        return value?.cint ?: def
     }
 
     companion object {

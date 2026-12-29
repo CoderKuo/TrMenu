@@ -6,7 +6,7 @@ import javax.script.SimpleScriptContext
 
 object GraalJSAgent {
     fun eval(context: SimpleScriptContext, script: String, cacheScript: Boolean = true): EvalResult {
-        return EvalResult(JavaScriptAgent.eval(context, script, cacheScript))
+        return EvalResult(value = JavaScriptAgent.eval(context, script, cacheScript), origin = script)
     }
 
     fun preCompile(script: String) {

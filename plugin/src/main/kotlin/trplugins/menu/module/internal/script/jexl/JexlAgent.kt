@@ -51,6 +51,6 @@ object JexlAgent {
         val compiledScript =
             if (cacheScript) preCompile(script)
             else defaultJexlCompiler.compileToScript(script)
-        return EvalResult(compiledScript.eval(context))
+        return EvalResult(value = compiledScript.eval(context), origin = script)
     }
 }

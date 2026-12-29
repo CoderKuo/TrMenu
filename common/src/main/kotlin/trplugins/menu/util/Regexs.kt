@@ -20,8 +20,14 @@ object Regexs {
         return PLACEHOLDER_API.find(string) != null
     }
 
-    fun parseBoolean(string: String): Boolean {
-        return string.lowercase().matches(TRUE)
+    fun parseBoolean(string: String): Boolean? {
+        return if (string.lowercase().matches(TRUE)) {
+            true
+        } else if (string.lowercase().matches(FALSE)) {
+            false
+        } else {
+            null
+        }
     }
 
 }

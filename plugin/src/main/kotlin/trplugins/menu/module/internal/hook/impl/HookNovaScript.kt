@@ -86,7 +86,7 @@ class HookNovaScript : HookAbstract() {
             // Kether 脚本执行
             lib.defineFunction("eval", ScriptHandler2 { player, script ->
                 val p = asPlayer(player) ?: return@ScriptHandler2 null
-                TrMenuAPI.instantKether(p, script.toString()).any
+                TrMenuAPI.instantKether(p, script.toString()).value
             })
 
             // 会话信息

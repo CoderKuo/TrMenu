@@ -43,6 +43,6 @@ object NashornAgent {
             if (cacheScript) preCompile(script)
             else script.compileJS()
 
-        return EvalResult(compiledScript?.eval(context))
+        return EvalResult(value = compiledScript?.eval(context), origin = script)
     }
 }
