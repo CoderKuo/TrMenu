@@ -26,7 +26,15 @@ data class ActionEntry(
         val delay = option.evalDelay()
         if (!option.evalCondition(player)) return
 
-        val proceed = { option.evalPlayers(player) { base.onExecute(contents, it, player) } }
+        val proceed = {
+            val colorize = option.colorize()
+            if (colorize != null) base.colorizeContext = colorize
+            try {
+                option.evalPlayers(player) { base.onExecute(contents, it, player) }
+            } finally {
+                if (colorize != null) base.colorizeContext = base.colorize
+            }
+        }
         if (delay > 0) submit(delay = delay) { proceed.invoke() }
         else proceed.invoke()
     }

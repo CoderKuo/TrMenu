@@ -2,6 +2,7 @@ package trplugins.menu
 
 import org.bukkit.Bukkit
 import taboolib.common.platform.Plugin
+import taboolib.common.platform.ProxyPlayer
 import taboolib.common.platform.function.console
 import taboolib.common.platform.function.pluginVersion
 import taboolib.module.configuration.Config
@@ -29,6 +30,7 @@ import trplugins.menu.module.internal.script.Bindings
 import trplugins.menu.module.internal.script.evalScript
 import trplugins.menu.module.internal.service.RegisterCommands
 import trplugins.menu.module.internal.service.Shortcuts
+import trplugins.menu.util.EvalResult
 import trplugins.menu.util.bukkit.Heads
 
 /**
@@ -51,7 +53,15 @@ object TrMenu : Plugin() {
 
     override fun onLoad() {
         Language.default = "zh_CN"
-        actionHandle = ActionHandle({ t, u -> t.evalScript(u) }, { t, u -> t.session().parse(u) }, "kether")
+        actionHandle = object : ActionHandle("kether") {
+            override fun parseCondition(player: ProxyPlayer, content: String): EvalResult {
+                return player.evalScript(content)
+            }
+
+            override fun parsePlaceholder(player: ProxyPlayer, content: String, color: Boolean): String {
+                return player.session().parse(content, color)
+            }
+        }
         console().sendLang("Plugin-Loading", Bukkit.getVersion())
     }
 

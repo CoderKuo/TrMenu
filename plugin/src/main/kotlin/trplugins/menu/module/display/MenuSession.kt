@@ -133,7 +133,7 @@ class MenuSession(
     /**
      * 处理一个字符串，替换函数变量
      */
-    fun parse(string: String): String {
+    fun parse(string: String, color: Boolean = true): String {
         val preColor = MenuSettings.PRE_COLOR
         val funced = FunctionParser.parse(placeholderPlayer, string) { type, value ->
             when (type) {
@@ -147,10 +147,10 @@ class MenuSession(
             }
         }
         val content =
-            (if (preColor) funced else funced.colorify()).replaceWithOrder(*arguments).replaceWithOrder(*implicitArguments)
+            (if (preColor || !color) funced else funced.colorify()).replaceWithOrder(*arguments).replaceWithOrder(*implicitArguments)
         val papi = content.replacePlaceholder(placeholderPlayer)
 
-        return if (preColor) papi else papi.colorify()
+        return if (preColor || !color) papi else papi.colorify()
     }
 
     /**

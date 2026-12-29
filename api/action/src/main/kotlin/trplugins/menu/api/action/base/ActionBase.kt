@@ -1,5 +1,6 @@
 package trplugins.menu.api.action.base
 
+import org.intellij.lang.annotations.Language
 import taboolib.common.platform.ProxyPlayer
 import taboolib.common.platform.function.onlinePlayers
 import taboolib.common.util.random
@@ -21,6 +22,12 @@ abstract class ActionBase(val handle: ActionHandle) {
     val flatName by lazy { lowerName.replace(Regex("(?!^)([A-Z])"), "-\$1") }
     private val defRegex = "${name.replace("(?!^)([A-Z])".toRegex(), ".*?\$1").lowercase()}.*?".toRegex()
     open val regex get() = defRegex
+    open val colorize = true
+
+    private val colorizeHolder = ThreadLocal.withInitial { colorize }
+    var colorizeContext: Boolean
+        get() = colorizeHolder.get()
+        set(value) = colorizeHolder.set(value)
 
     fun alias(vararg alias: String): Regex {
         val regexString = defRegex.toString()
@@ -37,26 +44,26 @@ abstract class ActionBase(val handle: ActionHandle) {
     fun isParsable(baseContent: String) =
         Regexs.containsPlaceholder(baseContent) || baseContent.contains("&")
 
-    fun ProxyPlayer.parse(content: String) =
-        handle.placeholderParser.apply(this, content)
+    fun ProxyPlayer.parse(content: String, color: Boolean = colorizeContext) =
+        handle.parsePlaceholder(this, content, color)
 
-    fun String.parse(player: ProxyPlayer) =
-        player.parse(this)
+    fun String.parse(player: ProxyPlayer, color: Boolean = colorizeContext) =
+        player.parse(this, color)
 
-    fun ProxyPlayer.parseContent(baseContent: String) =
+    fun ProxyPlayer.parseContent(baseContent: String, color: Boolean) =
         if (isParsable(baseContent))
-            parse(baseContent)
+            parse(baseContent, color)
         else
             baseContent
 
-    fun String.parseContent(player: ProxyPlayer) =
-        player.parseContent(this)
+    fun String.parseContent(player: ProxyPlayer, color: Boolean = colorizeContext) =
+        player.parseContent(this, color)
 
-    fun ProxyPlayer.parseContentSplited(baseContent: String, vararg delimiters: String = arrayOf("\\n", "\\r")) =
-        parseContent(baseContent).split(*delimiters)
+    fun ProxyPlayer.parseContentSplited(baseContent: String, vararg delimiters: String = arrayOf("\\n", "\\r"), color: Boolean = colorizeContext) =
+        parseContent(baseContent, color).split(*delimiters)
 
-    fun String.parseContentSplited(player: ProxyPlayer, vararg delimiters: String = arrayOf("\\n", "\\r")) =
-        player.parseContentSplited(this, *delimiters)
+    fun String.parseContentSplited(player: ProxyPlayer, vararg delimiters: String = arrayOf("\\n", "\\r"), color: Boolean = colorizeContext) =
+        player.parseContentSplited(baseContent = this, delimiters = delimiters, color = color)
 
     open fun onExecute(contents: ActionContents, player: ProxyPlayer, placeholderPlayer: ProxyPlayer = player) {
 
@@ -125,6 +132,16 @@ abstract class ActionBase(val handle: ActionHandle) {
                 } ?: false
             }
         }
+
+        fun colorize(): Boolean? {
+            return if (set.containsKey(OptionType.COLOR)) {
+                set[OptionType.COLOR]?.let {
+                    Regexs.parseBoolean(it)
+                }
+            } else {
+                null
+            }
+        }
     }
 
     enum class OptionType(val regex: Regex, val group: Int) {
@@ -135,9 +152,11 @@ abstract class ActionBase(val handle: ActionHandle) {
 
         CONDITION("[{<](condition|requirement)[=:] ?(.+)[}>]", 2),
 
-        PLAYERS("[{<]players[=:]? ?(.*)[}>]", 1);
+        PLAYERS("[{<]players[=:]? ?(.*)[}>]", 1),
 
-        constructor(regex: String, group: Int) : this("(?i)$regex".toRegex(), group)
+        COLOR("[{<]color(ize)?[=:]? ?(true|false)[}>]", 2);
+
+        constructor(@Language("RegExp") regex: String, group: Int) : this("(?i)$regex".toRegex(), group)
 
     }
 }
