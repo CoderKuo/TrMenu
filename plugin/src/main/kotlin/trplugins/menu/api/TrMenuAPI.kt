@@ -54,7 +54,7 @@ object TrMenuAPI {
     }
 
     @JvmStatic
-    fun instantKether(player: Player, script: String, timeout: Long = 100): EvalResult {
+    fun instantKether(player: Player, script: String, timeout: Long = 1000): EvalResult {
         return try {
             EvalResult(value = eval(player, script).get(timeout, TimeUnit.MILLISECONDS), origin = script)
         } catch (e: TimeoutException) {
